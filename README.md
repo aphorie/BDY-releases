@@ -46,37 +46,6 @@ OCR, machine translation and text-to-speech.
 - **Cross-platform** — Windows (primary), with Android, iOS, macOS and Linux
   scaffolds.
 
-## Building
-
-Requirements: Flutter SDK `^3.11.0`, and for Windows builds a C++ desktop
-toolchain (Visual Studio Build Tools) plus CMake for the FFI plugins.
-
-```bash
-flutter pub get
-flutter run -d windows          # debug
-flutter run -d windows --release
-```
-
-The native FFI plugins (`unrar_ffi`, `seven_zip_ffi`, `tesseract_ffi`,
-`paddleocr_ffi`, `ctranslate2_ffi`) ship prebuilt binaries; to rebuild them:
-
-```powershell
-scripts/build_ffi_dlls.ps1
-scripts/build_paddleocr_dll.ps1
-```
-
-Two published plugins are vendored under `vendor/` because upstream is
-patched (wired via `dependency_overrides` in `pubspec.yaml` — no manual
-steps needed on a fresh clone):
-
-- `vendor/flutter_avif_android` — 3.1.0 ships a duplicate
-  `FlutterAvifPlugin` (.java + .kt → "Redeclaration"); the vendored copy
-  has the .java stub deleted.
-- `vendor/flutter_tts` — 4.2.5 + a Windows patch adding
-  `getCurrentVoice` to the WinRT and SAPI engine paths (the voice
-  picker's checkmark needs it; without the patch it degrades
-  gracefully to no checkmark).
-
 ### Cloud library OAuth (optional)
 
 Google Drive, Dropbox and OneDrive sources need OAuth app credentials
@@ -88,45 +57,11 @@ build time — a runtime-entered override wins over build-time values:
   required" hint, and their config screen opens on a form where the user
   pastes their own OAuth app credentials (client ID, optional secret and
   redirect URI), persisted in secure storage and editable afterwards.
-- **At build time** (developer convenience) — pass the client IDs with
-  `--dart-define`:
-
-  ```bash
-  flutter run -d windows \
-    --dart-define=GOOGLE_DRIVE_CLIENT_ID=your_id.apps.googleusercontent.com \
-    --dart-define=DROPBOX_APP_KEY=your_app_key \
-    --dart-define=ONEDRIVE_CLIENT_ID=your_azure_app_id
-  ```
-
-Registering your own app: a "Desktop app" OAuth2 client in Google Cloud
-Console, a "Scoped" access app in the Dropbox console, or a "Mobile and
-desktop" registration in Azure Portal. Desktop auth uses a loopback
-redirect on an ephemeral port (`http://127.0.0.1:*/callback`, RFC 8252),
-which the app registration must allow. All three providers use PKCE —
-no client secret is required or embedded.
 
 ### On-demand runtime data
 
 OCR language data (tessdata_best), PaddleOCR models and ML Kit models are
 downloaded on demand into the app-support directory — nothing is bundled.
-
-## Testing
-
-```bash
-flutter analyze --no-pub        # static analysis
-flutter test                    # test suite (~219 files)
-```
-
-## Project layout
-
-- `lib/` — app code (`core/` services + data, `features/` UI)
-- `unrar_ffi`, `seven_zip_ffi`, `tesseract_ffi`, `paddleocr_ffi`,
-  `ctranslate2_ffi` — local FFI plugins (native + Dart)
-- `packages/` — vendored/forked Flutter packages
-- `vendor/` — published plugins vendored with local patches
-  (see Building)
-- `assets/` — epub.js reader shell, fonts, bundled 7-Zip binaries
-- `scripts/` — native DLL build scripts
 
 ## Legal
 
